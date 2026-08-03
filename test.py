@@ -4,7 +4,13 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, random_split
 from torchvision import transforms
 
-from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.metrics import (
+    classification_report,
+    confusion_matrix,
+    ConfusionMatrixDisplay
+)
+
+import matplotlib.pyplot as plt
 
 from dataset import BUSIDataset
 from models.resnet18 import get_resnet18_cbam
@@ -31,13 +37,6 @@ transform=transforms.Compose([
 
     )
 ])
-
-
-
-dataset=BUSIDataset(
-    "dataset",
-    transform
-)
 
 
 test_dataset=torch.load(
@@ -108,33 +107,57 @@ with torch.no_grad():
 
 
 
-print(
+target_names=[
 
-classification_report(
+    "normal",
+
+    "benign",
+
+    "malignant"
+
+]
+
+
+# =====================
+# 分类报告
+# =====================
+
+
+report = classification_report(
 
     labels,
 
     preds,
 
-    target_names=[
-
-        "normal",
-
-        "benign",
-
-        "malignant"
-
-    ]
-
-)
+    target_names=target_names
 
 )
 
 
+print(report)
 
-print(
 
-confusion_matrix(
+
+with open(
+
+    "results/classification_report.txt",
+
+    "w",
+
+    encoding="utf-8"
+
+) as f:
+
+    f.write(report)
+
+
+
+# =====================
+# 混淆矩阵
+# =====================
+
+
+cm = confusion_matrix(
 
     labels,
 
@@ -142,4 +165,45 @@ confusion_matrix(
 
 )
 
+
+print(cm)
+
+
+
+disp = ConfusionMatrixDisplay(
+
+    confusion_matrix=cm,
+
+    display_labels=target_names
+
+)
+
+
+disp.plot()
+
+
+plt.title(
+
+    "ResNet18-CBAM Confusion Matrix"
+
+)
+
+
+plt.savefig(
+
+    "results/confusion_matrix.png",
+
+    dpi=300,
+
+    bbox_inches="tight"
+
+)
+
+
+plt.close()
+
+
+
+print(
+    "Results saved!"
 )

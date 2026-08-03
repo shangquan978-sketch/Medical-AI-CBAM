@@ -152,6 +152,9 @@ scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
 best_acc = 0
 patience = 10
 counter = 0
+train_losses = []
+train_accs = []
+val_accs = []
 
 
 # =====================
@@ -238,6 +241,14 @@ for epoch in range(EPOCHS):
 
     acc = correct/total
 
+    epoch_loss = total_loss / len(train_loader)
+
+    train_losses.append(epoch_loss)
+    
+    train_accs.append(acc)
+    
+    val_accs.append(acc)
+
 
     print(
         f"Epoch {epoch+1}/{EPOCHS}",
@@ -281,3 +292,66 @@ print(
     "Best Accuracy:",
     best_acc
 )
+
+import matplotlib.pyplot as plt
+
+
+plt.figure(figsize=(8,5))
+
+plt.plot(
+    train_losses,
+    label="Loss"
+)
+
+plt.xlabel("Epoch")
+
+plt.ylabel("Loss")
+
+plt.title(
+    "Training Loss Curve"
+)
+
+plt.legend()
+
+plt.savefig(
+    "results/training_loss.png",
+    dpi=300
+)
+
+plt.close()
+
+
+
+plt.figure(figsize=(8,5))
+
+
+plt.plot(
+    train_accs,
+    label="Accuracy"
+)
+
+
+plt.xlabel(
+    "Epoch"
+)
+
+plt.ylabel(
+    "Accuracy"
+)
+
+
+plt.title(
+    "Training Accuracy Curve"
+)
+
+
+plt.legend()
+
+
+plt.savefig(
+    "results/training_accuracy.png",
+    dpi=300
+)
+
+
+plt.close()
