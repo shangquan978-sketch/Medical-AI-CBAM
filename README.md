@@ -1,56 +1,208 @@
-# Breast Ultrasound Segmentation
-**This repository is no longer actively maintained.**
+# Medical-AI-CBAM
 
-Easy implementation for different models in **PyTorch** for breast ultrasound lesion segmentation. 
+## 基于CBAM注意力机制的乳腺超声图像智能分类研究
 
-### Platform
-Main expectation is to enable better model training & visualization in **Google Colab**, while the scripts can be employed for other GPU available environments.
 
-### Training Dataset
-**Breast Ultrasound Images Dataset (Dataset BUSI)** 
-[Dataset Public Access](https://scholar.cu.edu.eg/?q=afahmy/pages/dataset)
-* Number of patients: 600 females.
-* Number of images: 780 PNG images with an average size of 500*500.
-* Classes: Normal, Benign, Malignant.
 
-Both ground truth masks and original images are provided. 
+## 项目简介
 
-Normal images are not used during training.
+本项目基于深度学习方法，实现乳腺超声图像自动分类任务。
 
-    For preprocessing, you should rearrange the data into two separate folders "images" and "mask_ground_truth".
+针对医学影像中病灶区域关注不足以及类别不平衡问题，
+本文以ResNet18为基础网络，引入卷积注意力模块CBAM
+(Convolutional Block Attention Module)，增强模型对关键区域特征的提取能力。
 
-### Models (work in progress)
-* UNet with ResNet backbone (ResUNet)
-* ResUNet with attention
-* Attention UNet
-* Multi-scale Attention Net (MA-Net)
 
-### General Workflow
-#### Option 1: 
-Check ``` train_with_Colab.ipynb``` and follow the instructions inside.
-#### Option 2: 
-1. To download the BUSI dataset, run 
-    ```python BUSI/BUSI_prepare_for_training.py```.
-    You can also prepare it differently.
-2. Change configuration settings in ```options/<your_config_filename>.json``` or use the default json file. 
-3. To enable Tensorboard visualization, make sure ```tensorboard``` option is turned on in the config file. ```"tensorboard: true"```
-    At the project root, open Tensorboard server:
-    ```
-    mkdir exp_results
-    mkdir exp_results/log
-    tensorboard --logdir exp_results/log/
-    ```
-    The server will then open at ```http://localhost:6006```
 
-3. To start training, run
-    ```
-    python train.py --config options/<your_config_filename>.json 
-    --device 'index to GPU device' 
-    --resume 'path/to/latest/checkpoint' or None
-    ``` 
+## 数据集
 
-### References
-**Template**: 
-PyTorch Template Project https://github.com/victoresque/pytorch-template#pytorch-template-project
-**Library**: 
-Segmentation Models https://smp.readthedocs.io/en/latest/
+采用公开乳腺超声数据集：
+
+Breast Ultrasound Images Dataset (BUSI)
+
+
+
+数据包含三类：
+
+* Normal
+* Benign
+* Malignant
+
+
+
+实验数据划分：
+
+Train:
+546 images
+
+Validation/Test:
+117 images
+
+
+
+## 方法流程
+
+BUSI Dataset
+
+&#x20;   |
+
+Image preprocessing
+
+&#x20;   |
+
+ResNet18 Backbone
+
+&#x20;   |
+
+CBAM Attention Module
+
+&#x20;   |
+
+Classification Head
+
+&#x20;   |
+
+Normal / Benign / Malignant
+
+
+
+
+
+
+
+\## 模型结构
+
+
+
+
+
+Baseline:
+
+
+
+ResNet18
+
+
+
+
+
+Improved:
+
+
+
+ResNet18 + CBAM
+
+
+
+
+
+
+
+主要改进：
+
+
+
+1\. 引入CBAM空间-通道注意力机制
+
+2\. 使用Weighted Cross Entropy缓解类别不平衡
+
+3\. 使用AdamW优化器提升训练稳定性
+
+4\. 使用Early Stopping避免过拟合
+
+
+
+
+
+
+
+\## 实验结果
+
+
+
+
+
+| Model | Accuracy | Macro F1 |
+
+| ---- | ---- | ---- |
+
+| ResNet18 | 79% | 0.77 |
+
+| ResNet18 + Weighted Loss | 84% | 0.82 |
+
+| ResNet18 + CBAM | \*\*89%\*\* | \*\*0.88\*\* |
+
+
+
+
+
+
+
+\## Confusion Matrix
+
+
+
+结果：
+[[17 1 1]
+[6 51 2]
+[0 3 36]]
+
+
+
+## 环境
+
+
+Python 3.10
+
+PyTorch
+
+Torchvision
+
+Scikit-learn
+
+OpenCV
+
+
+
+## 运行方法
+
+
+安装依赖：
+
+```bash
+pip install -r requirements.txt
+
+训练：
+
+python train.py
+
+测试：
+
+python test.py
+
+
+项目结构
+Medical-AI-CBAM
+
+├── models
+│   ├── resnet18.py
+│   └── cbam.py
+│
+├── train.py
+├── test.py
+├── dataset
+├── results
+└── README.md
+
+Future Work
+Grad-CAM模型可解释性分析
+更深层CNN网络实验
+Transformer医学影像模型探索
+Author
+
+shangquan978-sketch
+
+Jiangnan University
+
+Information and Computational Science
+
