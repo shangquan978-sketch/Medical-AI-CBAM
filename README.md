@@ -1,28 +1,32 @@
 # Medical-AI-CBAM
 
-## 基于CBAM注意力机制的乳腺超声图像智能分类研究
+## Breast Ultrasound Image Classification Based on CBAM Attention Mechanism
 
 
 
-## 项目简介
+## Overview
 
-本项目基于深度学习方法，实现乳腺超声图像自动分类任务。
+This project focuses on automatic breast ultrasound image classification using deep learning techniques.
 
-针对医学影像中病灶区域关注不足以及类别不平衡问题，
-本文以ResNet18为基础网络，引入卷积注意力模块CBAM
-(Convolutional Block Attention Module)，增强模型对关键区域特征的提取能力。
+Medical ultrasound images usually suffer from complex backgrounds, unclear lesion boundaries, and uneven distribution among different categories. To improve the feature representation ability of convolutional neural networks, this project introduces the **Convolutional Block Attention Module (CBAM)** into the **ResNet18** architecture.
 
-
-
-## 数据集
-
-采用公开乳腺超声数据集：
-
-Breast Ultrasound Images Dataset (BUSI)
+The proposed model enhances the network's ability to capture important channel-wise and spatial features of breast lesions, achieving improved classification performance on the **Breast Ultrasound Images Dataset (BUSI)**.
 
 
 
-数据包含三类：
+\---
+
+# Dataset
+
+
+
+The experiments are conducted on the public dataset:
+
+**Breast Ultrasound Images Dataset (BUSI)**
+
+
+
+The dataset contains three categories:
 
 * Normal
 * Benign
@@ -30,177 +34,379 @@ Breast Ultrasound Images Dataset (BUSI)
 
 
 
-实验数据划分：
+Dataset split:
 
-Train:
-546 images
-
-Validation/Test:
-117 images
-
+|Dataset|Number of Images|
+|-|-|
+|Training Set|546|
+|Validation/Test Set|117|
 
 
-## 方法流程
 
+\---
+
+# Methodology
+
+
+
+The overall pipeline:
+
+
+
+```text
 BUSI Dataset
 
-&#x20;   |
+        ↓
 
-Image preprocessing
+Image Preprocessing
 
-&#x20;   |
+        ↓
 
 ResNet18 Backbone
 
-&#x20;   |
+        ↓
 
 CBAM Attention Module
 
-&#x20;   |
+        ↓
 
 Classification Head
 
-&#x20;   |
+        ↓
 
-Normal / Benign / Malignant
+Normal / Benign / Malignant Prediction
+```
 
 
 
+\---
 
+# Model Architecture
 
 
 
-\## 模型结构
+## Baseline Model
 
 
 
+A standard **ResNet18** network is used as the baseline classifier.
 
 
-Baseline:
 
+## Proposed Model
 
 
-ResNet18
 
+The proposed model integrates CBAM into ResNet18:
 
 
 
+```text
+Input Image
 
-Improved:
+        ↓
 
+ResNet18 Feature Extraction
 
+        ↓
 
-ResNet18 + CBAM
+CBAM Attention Module
 
+        ↓
 
+Global Average Pooling
 
+        ↓
 
+Fully Connected Layer
 
+        ↓
 
+Three-class Classification
+```
 
-主要改进：
 
 
+## CBAM Module
 
-1\. 引入CBAM空间-通道注意力机制
 
-2\. 使用Weighted Cross Entropy缓解类别不平衡
 
-3\. 使用AdamW优化器提升训练稳定性
+CBAM consists of two sequential attention mechanisms:
 
-4\. 使用Early Stopping避免过拟合
 
 
+### 1\. Channel Attention Module
 
+* Learns the importance of different feature channels.
+* Enhances discriminative semantic features.
 
 
 
+### 2\. Spatial Attention Module
 
-\## 实验结果
+* Focuses on important lesion regions.
+* Suppresses irrelevant background information.
 
 
 
+\---
 
+# Improvements
 
-| Model | Accuracy | Macro F1 |
 
-| ---- | ---- | ---- |
 
-| ResNet18 | 79% | 0.77 |
+Compared with the original ResNet18, the proposed method introduces:
 
-| ResNet18 + Weighted Loss | 84% | 0.82 |
 
-| ResNet18 + CBAM | \*\*89%\*\* | \*\*0.88\*\* |
 
+## 1\. CBAM Attention Mechanism
 
 
 
+The attention module enables the model to automatically focus on informative regions and improve lesion feature extraction.
 
 
 
-\## Confusion Matrix
+## 2\. Weighted Cross Entropy Loss
 
 
 
-结果：
-[[17 1 1]
-[6 51 2]
-[0 3 36]]
+A weighted loss function is adopted to reduce the influence of class imbalance among Normal, Benign, and Malignant categories.
 
 
 
-## 环境
+## 3\. AdamW Optimization
 
 
-Python 3.10
 
-PyTorch
+AdamW optimizer is applied to improve training stability and generalization ability.
 
-Torchvision
 
-Scikit-learn
 
-OpenCV
+## 4\. Early Stopping Strategy
 
 
 
-## 运行方法
+Early stopping is introduced to prevent overfitting during training.
 
 
-安装依赖：
+
+\---
+
+# Experimental Results
+
+
+
+## Comparison Experiments
+
+
+
+|Model|Accuracy|Macro F1-score|
+|-|-|-|
+|ResNet18|79%|0.77|
+|ResNet18 + Weighted Loss|84%|0.82|
+|ResNet18 + CBAM|**89%**|**0.88**|
+
+
+
+The experimental results demonstrate that introducing CBAM significantly improves classification performance compared with the baseline ResNet18 model.
+
+
+
+\---
+
+# Ablation Study
+
+
+
+To analyze the contribution of different components, ablation experiments were conducted:
+
+
+
+|Method|Accuracy|
+|-|-|
+|ResNet18|79%|
+|ResNet18 + Weighted Loss|84%|
+|ResNet18 + CBAM|89%|
+
+
+
+The results indicate that the attention mechanism effectively enhances feature representation capability for ultrasound image classification.
+
+
+
+\---
+
+# Confusion Matrix
+
+
+
+The confusion matrix of the proposed model:
+
+
+
+```text
+\[\[17  1  1]
+ \[ 6 51  2]
+ \[ 0  3 36]]
+```
+
+
+
+The model achieves relatively strong recognition ability for benign and malignant breast lesions.
+
+
+
+\---
+
+# Visualization
+
+
+
+Future visualization analysis will include:
+
+* Grad-CAM heatmap visualization
+* Attention map visualization
+* Feature distribution analysis
+
+
+
+\---
+
+# Environment
+
+
+
+* Python 3.10
+* PyTorch
+* Torchvision
+* Scikit-learn
+* OpenCV
+
+
+
+\---
+
+# Installation
+
+
+
+Install dependencies:
+
+
 
 ```bash
 pip install -r requirements.txt
+```
 
-训练：
 
+
+\---
+
+# Training
+
+
+
+Train the model:
+
+
+
+```bash
 python train.py
+```
 
-测试：
 
+
+\---
+
+# Testing
+
+
+
+Evaluate the trained model:
+
+
+
+```bash
 python test.py
+```
 
 
-项目结构
+
+\---
+
+# Project Structure
+
+
+
+```text
 Medical-AI-CBAM
 
+│
 ├── models
 │   ├── resnet18.py
 │   └── cbam.py
 │
-├── train.py
-├── test.py
 ├── dataset
+│
 ├── results
+│
+├── train.py
+│
+├── test.py
+│
+├── requirements.txt
+│
 └── README.md
+```
 
-Future Work
-Grad-CAM模型可解释性分析
-更深层CNN网络实验
-Transformer医学影像模型探索
-Author
 
-shangquan978-sketch
+
+\---
+
+# Future Work
+
+
+
+## 1\. Model Interpretability
+
+
+
+Applying Grad-CAM and attention visualization methods to improve the interpretability of medical AI models.
+
+
+
+## 2\. Advanced Network Architectures
+
+
+
+Exploring deeper CNN architectures such as EfficientNet and DenseNet.
+
+
+
+## 3\. Transformer-based Medical Imaging Models
+
+
+
+Investigating Vision Transformer (ViT) and hybrid CNN-Transformer architectures for medical image analysis.
+
+
+
+## 4\. Larger-scale Medical Datasets
+
+
+
+Extending experiments to larger clinical datasets for better generalization.
+
+
+
+\---
+
+# Author
+
+
+
+**Shangquan Fu**
 
 Jiangnan University
 
