@@ -1,0 +1,24 @@
+# dataset
+dataset/
+BUSI/
+
+# python
+__pycache__/
+*.pyc
+
+# jupyter
+.ipynb_checkpoints/
+
+# model weights
+*.pth
+*.pt
+
+# logs
+logs/
+*.log
+
+# vscode
+.vscode/
+
+# system
+.DS_Store

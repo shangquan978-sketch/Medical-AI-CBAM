@@ -1,0 +1,5 @@
+googledrivedownloader
+#git+https://github.com/qubvel/segmentation_models.pytorch
+moviepy
+pynrrd
+git+https://github.com/albumentations-team/albumentations
