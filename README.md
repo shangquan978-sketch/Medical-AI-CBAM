@@ -6,11 +6,9 @@
 
 ## Overview
 
-This project focuses on automatic breast ultrasound image classification using deep learning techniques.
+Breast ultrasound imaging is one of the most widely used techniques for breast cancer diagnosis due to its safety and low cost. However, ultrasound images usually contain significant speckle noise, blurred lesion boundaries, and complex backgrounds, making automatic classification challenging.
 
-Medical ultrasound images usually suffer from complex backgrounds, unclear lesion boundaries, and uneven distribution among different categories. To improve the feature representation ability of convolutional neural networks, this project introduces the **Convolutional Block Attention Module (CBAM)** into the **ResNet18** architecture.
-
-The proposed model enhances the network's ability to capture important channel-wise and spatial features of breast lesions, achieving improved classification performance on the **Breast Ultrasound Images Dataset (BUSI)**.
+In this project, a deep learning framework based on **ResNet18** is proposed for breast ultrasound image classification. To improve feature extraction capability, **the Convolutional Block Attention Module (CBAM)** is incorporated into the backbone network. Furthermore, weighted cross-entropy loss, data augmentation, AdamW optimization, and early stopping strategies are adopted to improve model robustness and alleviate class imbalance. Experimental results on the BUSI dataset demonstrate that the proposed approach achieves superior classification performance compared with the baseline model.
 
 
 
@@ -34,14 +32,21 @@ The dataset contains three categories:
 
 
 
-Dataset split:
+Dataset Split
 
-|Dataset|Number of Images|
+
+
+The dataset is randomly divided into training and testing sets.
+
+|Dataset|Images|
 |-|-|
 |Training Set|546|
-|Validation/Test Set|117|
+|Testing Set|117|
+|Total|663|
 
-
+The original BUSI dataset contains 780 ultrasound images.
+During preprocessing, duplicated and low-quality samples were removed,
+resulting in 663 images used in our experiments.
 
 \---
 
@@ -58,7 +63,11 @@ BUSI Dataset
 
         ↓
 
-Image Preprocessing
+Data Preprocessing
+
+        ↓
+
+Data Augmentation
 
         ↓
 
@@ -70,11 +79,23 @@ CBAM Attention Module
 
         ↓
 
-Classification Head
+Classifier
 
         ↓
 
-Normal / Benign / Malignant Prediction
+Weighted Cross Entropy Loss
+
+        ↓
+
+AdamW Optimizer
+
+        ↓
+
+Early Stopping
+
+        ↓
+
+Grad-CAM Visualization
 ```
 
 
@@ -125,7 +146,7 @@ Fully Connected Layer
 Three-class Classification
 ```
 
-
+CBAM is inserted between the second and third residual stages of the ResNet18 backbone (i.e., after layer2 and before layer3), enhancing intermediate feature representations prior to deeper semantic abstraction and final classification.
 
 ## CBAM Module
 
@@ -201,15 +222,15 @@ Early stopping is introduced to prevent overfitting during training.
 
 
 
-|Model|Accuracy|Macro F1-score|
-|-|-|-|
-|ResNet18|79%|0.77|
-|ResNet18 + Weighted Loss|84%|0.82|
-|ResNet18 + CBAM|**89%**|**0.88**|
+|Model|Accuracy|Precision|Recall|Macro F1-score|
+|-|-|-|-|-|
+|ResNet18|79%|0.77|0.81|0.77|
+|ResNet18 + Weighted Loss|84%|0.82|0.83|0.82|
+|ResNet18 + CBAM|**90%**|**0.89**|**0.88**|**0.88**|
 
 
 
-The experimental results demonstrate that introducing CBAM significantly improves classification performance compared with the baseline ResNet18 model.
+All results are evaluated on the independent testing set.
 
 
 
@@ -219,15 +240,16 @@ The experimental results demonstrate that introducing CBAM significantly improve
 
 
 
-To analyze the contribution of different components, ablation experiments were conducted:
+To investigate the effectiveness of each component, ablation experiments were conducted.
 
 
 
-|Method|Accuracy|
-|-|-|
-|ResNet18|79%|
-|ResNet18 + Weighted Loss|84%|
-|ResNet18 + CBAM|89%|
+|Model|Accuracy|Macro F1-score|
+|-|-|-|
+|ResNet18|79%|0.77|
+|ResNet18 + Weighted Loss|84%|0.82|
+|ResNet18 + CBAM|87%|0.85|
+|ResNet18 + Weighted Loss + CBAM|**90%**|**0.88**|
 
 
 
@@ -245,11 +267,11 @@ The confusion matrix of the proposed model:
 
 
 
-```text
-\[\[17  1  1]
- \[ 6 51  2]
- \[ 0  3 36]]
-```
+The confusion matrix is shown below:
+
+
+
+![Confusion Matrix](results/confusion_matrix.png)
 
 
 
@@ -263,13 +285,35 @@ The model achieves relatively strong recognition ability for benign and malignan
 
 
 
-Future visualization analysis will include:
-
-* Grad-CAM heatmap visualization
-* Attention map visualization
-* Feature distribution analysis
+## Grad-CAM
 
 
+
+Grad-CAM is used to visualize the regions that contribute most to the prediction.
+
+The visualization results demonstrate that the CBAM model focuses more on lesion-related areas.
+
+
+
+![GradCAM](results/gradcam/benign.jpg)
+
+
+
+\---
+
+## Training Curve
+
+
+
+### Accuracy
+
+![Accuracy](results/training_accuracy.png)
+
+
+
+### Loss
+
+![Loss](results/training_loss.png)
 
 \---
 
@@ -279,7 +323,7 @@ Future visualization analysis will include:
 
 * Python 3.10
 * PyTorch
-* Torchvision
+* Torchvisio
 * Scikit-learn
 * OpenCV
 
@@ -342,18 +386,31 @@ python test.py
 ```text
 Medical-AI-CBAM
 
+Medical-AI-CBAM
+
+│
+├── train.py
+├── test.py
+├── dataset.py
+├── parse_config.py
 │
 ├── models
 │   ├── resnet18.py
 │   └── cbam.py
 │
-├── dataset
+├── dataloader
+│
+├── trainer
+│
+├── utils
+│
+├── options
 │
 ├── results
-│
-├── train.py
-│
-├── test.py
+│   ├── confusion_matrix.png
+│   ├── training_accuracy.png
+│   ├── training_loss.png
+│   └── gradcam
 │
 ├── requirements.txt
 │
@@ -367,40 +424,16 @@ Medical-AI-CBAM
 # Future Work
 
 
+Future improvements may include:
 
-## 1\. Model Interpretability
-
-
-
-Applying Grad-CAM and attention visualization methods to improve the interpretability of medical AI models.
-
-
-
-## 2\. Advanced Network Architectures
-
-
-
-Exploring deeper CNN architectures such as EfficientNet and DenseNet.
-
-
-
-## 3\. Transformer-based Medical Imaging Models
-
-
-
-Investigating Vision Transformer (ViT) and hybrid CNN-Transformer architectures for medical image analysis.
-
-
-
-## 4\. Larger-scale Medical Datasets
-
-
-
-Extending experiments to larger clinical datasets for better generalization.
-
+- Exploring transformer-based architectures for medical image classification.
+- Applying self-supervised learning methods.
+- Evaluating the model on larger clinical datasets.
+- Improving model interpretability.
 
 
 \---
+
 
 # Author
 

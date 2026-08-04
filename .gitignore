@@ -1,5 +1,6 @@
-# dataset
+# dataset images
 dataset/*
+!dataset/.gitkeep
 
 # model weights
 *.pth
