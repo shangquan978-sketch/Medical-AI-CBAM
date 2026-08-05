@@ -8,6 +8,8 @@ Reproducible and explainable three-class breast-ultrasound classification with R
 
 Breast ultrasound images can contain speckle noise, blurred lesion boundaries, and substantial class imbalance. This project investigates whether a Convolutional Block Attention Module (CBAM) and class-weighted cross-entropy improve a pretrained ResNet18 classifier on the public BUSI dataset.
 
+This repository is adapted from Tianqing Li's MIT-licensed [breast ultrasound lesion segmentation project](https://github.com/tqxli/breast_ultrasound_lesion_segmentation_PyTorch). The upstream repository provides a PyTorch framework for lesion segmentation with models such as ResUNet and Attention UNet. This derivative work repurposes the framework for **normal/benign/malignant image classification** and introduces a separate classification model, evaluation protocol, and experimental study.
+
 The repository includes:
 
 - a reproducible stratified train/validation/test split;
@@ -161,11 +163,23 @@ Medical-AI-CBAM/
 - Grad-CAM indicates model attention but does not prove clinical interpretability.
 - The system has not been evaluated prospectively or in a clinical workflow.
 
-## Author
+## Attribution and contributions
+
+The original framework is from [tqxli/breast_ultrasound_lesion_segmentation_PyTorch](https://github.com/tqxli/breast_ultrasound_lesion_segmentation_PyTorch), Copyright (c) 2021 Tianqing Li, and is used under the MIT License.
+
+Modifications and experimental extensions by **Shangquan Fu** include:
+
+- repurposing the upstream segmentation-oriented framework for three-class image classification;
+- implementing the ResNet18-CBAM classification model;
+- constructing reproducible stratified dataset splits;
+- correcting train-only augmentation and calculating class weights automatically;
+- implementing five-fold cross-validation and four controlled ablation configurations;
+- retraining the selected model on the full development set and evaluating it on a fixed held-out test split;
+- reporting per-class metrics, macro-F1, macro-AUC, confusion matrices, and reproducibility artifacts.
 
 Shangquan Fu  
 Jiangnan University, Information and Computational Science
 
 ## License
 
-This project is released under the MIT License. Dataset usage remains subject to the terms of the original BUSI source.
+This derivative project is released under the MIT License. The original copyright notice is retained in [`LICENSE`](LICENSE), and dataset usage remains subject to the terms of the original BUSI source.
