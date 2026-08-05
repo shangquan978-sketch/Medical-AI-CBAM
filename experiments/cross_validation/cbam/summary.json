@@ -1,0 +1,15 @@
+{
+  "configuration": "cbam",
+  "model": "ResNet18 + CBAM",
+  "folds": 5,
+  "accuracy_mean": 0.8958190931875143,
+  "accuracy_std": 0.037879901377583236,
+  "macro_f1_mean": 0.8869013138913278,
+  "macro_f1_std": 0.04478630093119051,
+  "macro_ovr_auc_mean": 0.9550437864276027,
+  "macro_ovr_auc_std": 0.025375308434136087,
+  "malignant_recall_mean": 0.8274603174603176,
+  "malignant_recall_std": 0.13631122777983495,
+  "best_epoch_mean": 28.6,
+  "best_epoch_std": 14.39791651594077
+}

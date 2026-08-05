@@ -1,114 +1,171 @@
 # Medical-AI-CBAM
 
-## Explainable breast-ultrasound image classification with ResNet18-CBAM
+Reproducible and explainable three-class breast-ultrasound classification with ResNet18, CBAM attention, and class-weighted loss.
 
-This project studies three-class classification of breast ultrasound images (normal, benign, and malignant) on the public **BUSI** dataset. A CBAM attention module is inserted after ResNet18 layer2, and Grad-CAM is used to inspect the image regions contributing to a prediction.
+> **Research use only.** This educational project is not a medical device and must not be used for diagnosis or treatment.
 
-> **Research use only.** This repository is an educational research project, not a clinical decision-support system. Its results must not be used for diagnosis or treatment.
+## Overview
 
-## What makes the experiments reliable
+Breast ultrasound images can contain speckle noise, blurred lesion boundaries, and substantial class imbalance. This project investigates whether a Convolutional Block Attention Module (CBAM) and class-weighted cross-entropy improve a pretrained ResNet18 classifier on the public BUSI dataset.
 
-- A fixed-seed, **stratified 70% / 15% / 15%** train/validation/test split is written to `splits.json`.
-- Only the training split receives random augmentation; validation and test images use deterministic preprocessing.
-- Class weights are calculated from the training split, rather than chosen manually.
-- The checkpoint is selected by validation macro-F1; the test split is evaluated once after selection.
-- Training history, per-class metrics, macro one-vs-rest AUC, and a confusion matrix are saved under `results/`.
+The repository includes:
 
-## Latest held-out test results
+- a reproducible stratified train/validation/test split;
+- train-only image augmentation and automatically calculated class weights;
+- five-fold stratified cross-validation;
+- controlled ablation experiments;
+- final held-out test evaluation;
+- confusion-matrix and Grad-CAM visualizations.
 
-The following results were obtained once on the fixed, untouched test split (`n = 117`) after model selection on the validation split.
+## Experimental protocol
+
+The 780 non-mask BUSI images are divided with random seed 42:
+
+| Split | Images | Purpose |
+| --- | ---: | --- |
+| Development set | 663 | Five-fold cross-validation and final training |
+| Held-out test set | 117 | Final evaluation |
+
+The development set consists of the original training and validation partitions in `splits.json`. All four ablation configurations use the same five stratified folds, optimizer, augmentation, and stopping rule. The final configuration is trained for 29 epochs on all 663 development images, based on the mean best epoch found during cross-validation.
+
+## Method
+
+```text
+BUSI image
+  -> train-only augmentation / deterministic evaluation preprocessing
+  -> ImageNet-pretrained ResNet18 stages 1-2
+  -> CBAM channel and spatial attention
+  -> ResNet18 stages 3-4
+  -> global average pooling
+  -> three-class classifier
+```
+
+The final model uses AdamW, class-weighted cross-entropy, learning-rate reduction, and model selection based on validation macro-F1.
+
+## Five-fold ablation results
+
+Values are mean +/- sample standard deviation across five stratified folds on the 663-image development set.
+
+| Model | Accuracy | Macro-F1 | Macro-AUC | Malignant recall |
+| --- | ---: | ---: | ---: | ---: |
+| ResNet18 | 89.88% +/- 3.87% | 89.12% +/- 4.58% | 96.15% +/- 2.20% | **85.48% +/- 7.45%** |
+| ResNet18 + Weighted Loss | 89.28% +/- 3.43% | 88.29% +/- 3.53% | **96.58% +/- 1.80%** | 83.83% +/- 8.38% |
+| ResNet18 + CBAM | 89.58% +/- 3.79% | 88.69% +/- 4.48% | 95.50% +/- 2.54% | 82.75% +/- 13.63% |
+| **ResNet18 + CBAM + Weighted Loss** | **91.10% +/- 3.61%** | **90.39% +/- 4.08%** | 96.31% +/- 2.18% | 84.92% +/- 6.38% |
+
+CBAM or weighted loss alone did not consistently improve macro-F1. Their combination achieved the highest mean accuracy and macro-F1, suggesting a complementary effect under this experimental protocol. Full-precision values are provided in [`results/cv_summary.csv`](results/cv_summary.csv).
+
+## Final held-out test results
+
+The selected combined model was retrained on all development images and evaluated on the fixed 117-image test split.
 
 | Metric | Score |
 | --- | ---: |
-| Accuracy | 91.45% |
-| Macro F1 | 90.84% |
-| Macro one-vs-rest AUC | 98.31% |
-| Malignant recall | 93.55% |
+| Accuracy | **92.31%** |
+| Macro precision | 90.18% |
+| Macro recall | 91.42% |
+| Macro-F1 | **90.72%** |
+| Macro one-vs-rest AUC | **98.67%** |
+| Malignant recall | 90.32% |
 
-Per-class F1 scores are 89.47% (normal), 92.42% (benign), and 90.63% (malignant). Full metrics are available in [`results/metrics.json`](results/metrics.json).
+Per-class F1 scores are 85.71% (normal), 94.66% (benign), and 91.80% (malignant). Of 117 test images, 108 were classified correctly. Detailed results are available in [`results/metrics.json`](results/metrics.json) and [`results/classification_report.txt`](results/classification_report.txt).
 
-![Test-set confusion matrix](results/confusion_matrix.png)
+![Final held-out test confusion matrix](results/confusion_matrix.png)
 
-## Dataset
+## Dataset preparation
 
-Download the BUSI dataset from its official source and arrange images as follows. Mask images containing `_mask` in their filename are excluded automatically.
+Download the public BUSI dataset and arrange it as follows. Files containing `_mask` are excluded automatically.
 
 ```text
 dataset/
-├── normal/
-├── benign/
-└── malignant/
+|-- normal/
+|-- benign/
+`-- malignant/
 ```
 
-Please cite the original BUSI dataset paper/source in any report, presentation, or derivative research.
+The image data are not redistributed in this repository. Please cite the original BUSI publication when using the dataset:
+
+> Al-Dhabyani W, Gomaa M, Khaled H, Fahmy A. Dataset of breast ultrasound images. Data in Brief. 2020;28:104863.
 
 ## Installation
+
+Python 3.10 or newer is recommended.
 
 ```bash
 pip install -r requirements.txt
 ```
 
-The model uses ImageNet-pretrained ResNet18 weights supplied by torchvision. The first run may need to download those weights.
+The first run may download ImageNet-pretrained ResNet18 weights from torchvision.
 
-## Reproduce an experiment
+## Reproduce the experiments
+
+Create the fixed stratified split:
 
 ```bash
 python split_dataset.py
-python train.py
-python test.py
 ```
 
-`split_dataset.py` creates `splits.json`; keep this file with your experiment results so that another person can reproduce the exact data split. `test.py` creates:
-
-```text
-results/
-├── best_model_cbam.pth
-├── training_history.json
-├── training_loss.png
-├── training_accuracy.png
-├── metrics.json
-├── classification_report.txt
-└── confusion_matrix.png
-```
-
-## Five-fold ablation study
-
-The fixed test split is not used in this stage. The script combines the training and validation samples into a 663-image development set and performs stratified five-fold cross-validation for four controlled configurations.
+Run all four five-fold ablation configurations:
 
 ```bash
 python cross_validate.py --config all
 ```
 
-The command creates `results/cv_summary.csv` plus per-fold files under `experiments/cross_validation/`. It compares the ResNet18 baseline, weighted loss, CBAM, and their combination under the same protocol.
+Alternatively, configurations can be run separately:
 
-After choosing the best configuration from cross-validation, retrain it once on all development data and then evaluate the untouched test split once:
+```bash
+python cross_validate.py --config baseline
+python cross_validate.py --config weighted_loss
+python cross_validate.py --config cbam
+python cross_validate.py --config cbam_weighted
+```
+
+Train the selected configuration on the full development set and evaluate it:
 
 ```bash
 python train_final.py --config cbam_weighted
 python test.py --config cbam_weighted --checkpoint results/final_cbam_weighted.pth
 ```
 
-## Method
+Model checkpoints and dataset images are intentionally excluded from Git version control.
+
+## Main project structure
 
 ```text
-BUSI image → preprocessing / train-only augmentation → ResNet18 stages 1–2
-          → CBAM (channel attention + spatial attention) → ResNet18 stages 3–4
-          → global average pooling → three-class classifier
+Medical-AI-CBAM/
+|-- dataset.py
+|-- split_dataset.py
+|-- train.py
+|-- test.py
+|-- cross_validate.py
+|-- train_final.py
+|-- gradcam.py
+|-- models/
+|   |-- resnet18.py
+|   `-- cbam.py
+|-- experiments/
+|   `-- cross_validation/
+|-- results/
+|   |-- cv_summary.csv
+|   |-- metrics.json
+|   |-- classification_report.txt
+|   `-- confusion_matrix.png
+|-- splits.json
+`-- requirements.txt
 ```
 
-The optimizer is AdamW with weight decay. Early stopping and learning-rate reduction monitor validation macro-F1, which better reflects performance across imbalanced classes than accuracy alone.
+## Limitations
 
-## Reporting results responsibly
-
-Do not copy older, single-run results into a report after changing the experimental pipeline. Run the three commands above and report the values in `results/metrics.json`, including per-class precision/recall/F1, accuracy, macro-F1, and macro AUC. For a stronger research claim, repeat the pipeline with five stratified folds and report mean +/- standard deviation.
-
-## Suggested next research steps
-
-1. Compare ResNet18, ResNet18 + SE, and ResNet18 + CBAM under the same splits.
-2. Quantify Grad-CAM overlap with BUSI lesion masks to test whether attention aligns with lesions.
-3. Add confidence/uncertainty-based referral for low-confidence predictions.
-4. Validate on a second public dataset before making generalization claims.
+- Results are based on a relatively small public dataset and require external validation.
+- Cross-validation performance varies across folds, especially for malignant recall.
+- Grad-CAM indicates model attention but does not prove clinical interpretability.
+- The system has not been evaluated prospectively or in a clinical workflow.
 
 ## Author
 
-Shangquan Fu, Jiangnan University — Information and Computational Science
+Shangquan Fu  
+Jiangnan University, Information and Computational Science
+
+## License
+
+This project is released under the MIT License. Dataset usage remains subject to the terms of the original BUSI source.

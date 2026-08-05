@@ -1,0 +1,2 @@
+configuration,model,folds,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std,macro_ovr_auc_mean,macro_ovr_auc_std,malignant_recall_mean,malignant_recall_std,best_epoch_mean,best_epoch_std
+baseline,ResNet18,5,0.898838004101162,0.038678542921426425,0.8911813387487107,0.04582417515748975,0.9614963283224884,0.021954251061092937,0.8547619047619047,0.07448276334681248,17.6,4.098780306383839

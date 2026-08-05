@@ -1,0 +1,2 @@
+configuration,model,folds,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std,macro_ovr_auc_mean,macro_ovr_auc_std,malignant_recall_mean,malignant_recall_std,best_epoch_mean,best_epoch_std
+cbam,ResNet18 + CBAM,5,0.8958190931875143,0.037879901377583236,0.8869013138913278,0.04478630093119051,0.9550437864276027,0.025375308434136087,0.8274603174603176,0.13631122777983495,28.6,14.39791651594077

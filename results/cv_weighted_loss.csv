@@ -1,0 +1,2 @@
+configuration,model,folds,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std,macro_ovr_auc_mean,macro_ovr_auc_std,malignant_recall_mean,malignant_recall_std,best_epoch_mean,best_epoch_std
+weighted_loss,ResNet18 + Weighted Loss,5,0.8928115743905218,0.034299599288020705,0.8829286856191827,0.035253015062742525,0.96577311644534,0.018023232288246545,0.8382539682539683,0.083793889835697,19.8,6.978538528947161

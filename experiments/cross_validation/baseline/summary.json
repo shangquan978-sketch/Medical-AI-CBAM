@@ -1,0 +1,15 @@
+{
+  "configuration": "baseline",
+  "model": "ResNet18",
+  "folds": 5,
+  "accuracy_mean": 0.898838004101162,
+  "accuracy_std": 0.038678542921426425,
+  "macro_f1_mean": 0.8911813387487107,
+  "macro_f1_std": 0.04582417515748975,
+  "macro_ovr_auc_mean": 0.9614963283224884,
+  "macro_ovr_auc_std": 0.021954251061092937,
+  "malignant_recall_mean": 0.8547619047619047,
+  "malignant_recall_std": 0.07448276334681248,
+  "best_epoch_mean": 17.6,
+  "best_epoch_std": 4.098780306383839
+}

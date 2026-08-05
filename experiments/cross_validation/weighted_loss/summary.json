@@ -1,0 +1,15 @@
+{
+  "configuration": "weighted_loss",
+  "model": "ResNet18 + Weighted Loss",
+  "folds": 5,
+  "accuracy_mean": 0.8928115743905218,
+  "accuracy_std": 0.034299599288020705,
+  "macro_f1_mean": 0.8829286856191827,
+  "macro_f1_std": 0.035253015062742525,
+  "macro_ovr_auc_mean": 0.96577311644534,
+  "macro_ovr_auc_std": 0.018023232288246545,
+  "malignant_recall_mean": 0.8382539682539683,
+  "malignant_recall_std": 0.083793889835697,
+  "best_epoch_mean": 19.8,
+  "best_epoch_std": 6.978538528947161
+}

@@ -1,0 +1,15 @@
+{
+  "configuration": "cbam_weighted",
+  "model": "ResNet18 + CBAM + Weighted Loss",
+  "folds": 5,
+  "accuracy_mean": 0.9109592162223741,
+  "accuracy_std": 0.036104617468004224,
+  "macro_f1_mean": 0.9038610014496993,
+  "macro_f1_std": 0.04078563921898379,
+  "macro_ovr_auc_mean": 0.9630953563681098,
+  "macro_ovr_auc_std": 0.021833635164219923,
+  "malignant_recall_mean": 0.8492063492063492,
+  "malignant_recall_std": 0.06380133012227587,
+  "best_epoch_mean": 29.0,
+  "best_epoch_std": 7.7781745930520225
+}
