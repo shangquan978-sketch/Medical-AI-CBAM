@@ -1,447 +1,114 @@
 # Medical-AI-CBAM
 
-## Breast Ultrasound Image Classification Based on CBAM Attention Mechanism
+## Explainable breast-ultrasound image classification with ResNet18-CBAM
 
+This project studies three-class classification of breast ultrasound images (normal, benign, and malignant) on the public **BUSI** dataset. A CBAM attention module is inserted after ResNet18 layer2, and Grad-CAM is used to inspect the image regions contributing to a prediction.
 
+> **Research use only.** This repository is an educational research project, not a clinical decision-support system. Its results must not be used for diagnosis or treatment.
 
-## Overview
+## What makes the experiments reliable
 
-Breast ultrasound imaging is one of the most widely used techniques for breast cancer diagnosis due to its safety and low cost. However, ultrasound images usually contain significant speckle noise, blurred lesion boundaries, and complex backgrounds, making automatic classification challenging.
+- A fixed-seed, **stratified 70% / 15% / 15%** train/validation/test split is written to `splits.json`.
+- Only the training split receives random augmentation; validation and test images use deterministic preprocessing.
+- Class weights are calculated from the training split, rather than chosen manually.
+- The checkpoint is selected by validation macro-F1; the test split is evaluated once after selection.
+- Training history, per-class metrics, macro one-vs-rest AUC, and a confusion matrix are saved under `results/`.
 
-In this project, a deep learning framework based on **ResNet18** is proposed for breast ultrasound image classification. To improve feature extraction capability, **the Convolutional Block Attention Module (CBAM)** is incorporated into the backbone network. Furthermore, weighted cross-entropy loss, data augmentation, AdamW optimization, and early stopping strategies are adopted to improve model robustness and alleviate class imbalance. Experimental results on the BUSI dataset demonstrate that the proposed approach achieves superior classification performance compared with the baseline model.
+## Latest held-out test results
 
+The following results were obtained once on the fixed, untouched test split (`n = 117`) after model selection on the validation split.
 
+| Metric | Score |
+| --- | ---: |
+| Accuracy | 91.45% |
+| Macro F1 | 90.84% |
+| Macro one-vs-rest AUC | 98.31% |
+| Malignant recall | 93.55% |
 
-\---
+Per-class F1 scores are 89.47% (normal), 92.42% (benign), and 90.63% (malignant). Full metrics are available in [`results/metrics.json`](results/metrics.json).
 
-# Dataset
+![Test-set confusion matrix](results/confusion_matrix.png)
 
+## Dataset
 
-
-The experiments are conducted on the public dataset:
-
-**Breast Ultrasound Images Dataset (BUSI)**
-
-
-
-The dataset contains three categories:
-
-* Normal
-* Benign
-* Malignant
-
-
-
-Dataset Split
-
-
-
-The dataset is randomly divided into training and testing sets.
-
-|Dataset|Images|
-|-|-|
-|Training Set|546|
-|Testing Set|117|
-|Total|663|
-
-The original BUSI dataset contains 780 ultrasound images.
-During preprocessing, duplicated and low-quality samples were removed,
-resulting in 663 images used in our experiments.
-
-\---
-
-# Methodology
-
-
-
-The overall pipeline:
-
-
+Download the BUSI dataset from its official source and arrange images as follows. Mask images containing `_mask` in their filename are excluded automatically.
 
 ```text
-BUSI Dataset
-
-        ↓
-
-Data Preprocessing
-
-        ↓
-
-Data Augmentation
-
-        ↓
-
-ResNet18 Backbone
-
-        ↓
-
-CBAM Attention Module
-
-        ↓
-
-Classifier
-
-        ↓
-
-Weighted Cross Entropy Loss
-
-        ↓
-
-AdamW Optimizer
-
-        ↓
-
-Early Stopping
-
-        ↓
-
-Grad-CAM Visualization
+dataset/
+├── normal/
+├── benign/
+└── malignant/
 ```
 
+Please cite the original BUSI dataset paper/source in any report, presentation, or derivative research.
 
-
-\---
-
-# Model Architecture
-
-
-
-## Baseline Model
-
-
-
-A standard **ResNet18** network is used as the baseline classifier.
-
-
-
-## Proposed Model
-
-
-
-The proposed model integrates CBAM into ResNet18:
-
-
-
-```text
-Input Image
-
-        ↓
-
-ResNet18 Feature Extraction
-
-        ↓
-
-CBAM Attention Module
-
-        ↓
-
-Global Average Pooling
-
-        ↓
-
-Fully Connected Layer
-
-        ↓
-
-Three-class Classification
-```
-
-CBAM is inserted between the second and third residual stages of the ResNet18 backbone (i.e., after layer2 and before layer3), enhancing intermediate feature representations prior to deeper semantic abstraction and final classification.
-
-## CBAM Module
-
-
-
-CBAM consists of two sequential attention mechanisms:
-
-
-
-### 1\. Channel Attention Module
-
-* Learns the importance of different feature channels.
-* Enhances discriminative semantic features.
-
-
-
-### 2\. Spatial Attention Module
-
-* Focuses on important lesion regions.
-* Suppresses irrelevant background information.
-
-
-
-\---
-
-# Improvements
-
-
-
-Compared with the original ResNet18, the proposed method introduces:
-
-
-
-## 1\. CBAM Attention Mechanism
-
-
-
-The attention module enables the model to automatically focus on informative regions and improve lesion feature extraction.
-
-
-
-## 2\. Weighted Cross Entropy Loss
-
-
-
-A weighted loss function is adopted to reduce the influence of class imbalance among Normal, Benign, and Malignant categories.
-
-
-
-## 3\. AdamW Optimization
-
-
-
-AdamW optimizer is applied to improve training stability and generalization ability.
-
-
-
-## 4\. Early Stopping Strategy
-
-
-
-Early stopping is introduced to prevent overfitting during training.
-
-
-
-\---
-
-# Experimental Results
-
-
-
-## Comparison Experiments
-
-
-
-|Model|Accuracy|Precision|Recall|Macro F1-score|
-|-|-|-|-|-|
-|ResNet18|79%|0.77|0.81|0.77|
-|ResNet18 + Weighted Loss|84%|0.82|0.83|0.82|
-|ResNet18 + CBAM|**90%**|**0.89**|**0.88**|**0.88**|
-
-
-
-All results are evaluated on the independent testing set.
-
-
-
-\---
-
-# Ablation Study
-
-
-
-To investigate the effectiveness of each component, ablation experiments were conducted.
-
-
-
-|Model|Accuracy|Macro F1-score|
-|-|-|-|
-|ResNet18|79%|0.77|
-|ResNet18 + Weighted Loss|84%|0.82|
-|ResNet18 + CBAM|87%|0.85|
-|ResNet18 + Weighted Loss + CBAM|**90%**|**0.88**|
-
-
-
-The results indicate that the attention mechanism effectively enhances feature representation capability for ultrasound image classification.
-
-
-
-\---
-
-# Confusion Matrix
-
-
-
-The confusion matrix of the proposed model:
-
-
-
-The confusion matrix is shown below:
-
-
-
-![Confusion Matrix](results/confusion_matrix.png)
-
-
-
-The model achieves relatively strong recognition ability for benign and malignant breast lesions.
-
-
-
-\---
-
-# Visualization
-
-
-
-## Grad-CAM
-
-
-
-Grad-CAM is used to visualize the regions that contribute most to the prediction.
-
-The visualization results demonstrate that the CBAM model focuses more on lesion-related areas.
-
-
-
-![GradCAM](results/gradcam/benign.jpg)
-
-
-
-\---
-
-## Training Curve
-
-
-
-### Accuracy
-
-![Accuracy](results/training_accuracy.png)
-
-
-
-### Loss
-
-![Loss](results/training_loss.png)
-
-\---
-
-# Environment
-
-
-
-* Python 3.10
-* PyTorch
-* Torchvisio
-* Scikit-learn
-* OpenCV
-
-
-
-\---
-
-# Installation
-
-
-
-Install dependencies:
-
-
+## Installation
 
 ```bash
 pip install -r requirements.txt
 ```
 
+The model uses ImageNet-pretrained ResNet18 weights supplied by torchvision. The first run may need to download those weights.
 
-
-\---
-
-# Training
-
-
-
-Train the model:
-
-
+## Reproduce an experiment
 
 ```bash
+python split_dataset.py
 python train.py
-```
-
-
-
-\---
-
-# Testing
-
-
-
-Evaluate the trained model:
-
-
-
-```bash
 python test.py
 ```
 
-
-
-\---
-
-# Project Structure
-
-
+`split_dataset.py` creates `splits.json`; keep this file with your experiment results so that another person can reproduce the exact data split. `test.py` creates:
 
 ```text
-Medical-AI-CBAM
-
-Medical-AI-CBAM
-
-│
-├── train.py
-├── test.py
-├── dataset.py
-├── parse_config.py
-│
-├── models
-│   ├── resnet18.py
-│   └── cbam.py
-│
-├── dataloader
-│
-├── trainer
-│
-├── utils
-│
-├── options
-│
-├── results
-│   ├── confusion_matrix.png
-│   ├── training_accuracy.png
-│   ├── training_loss.png
-│   └── gradcam
-│
-├── requirements.txt
-│
-└── README.md
+results/
+├── best_model_cbam.pth
+├── training_history.json
+├── training_loss.png
+├── training_accuracy.png
+├── metrics.json
+├── classification_report.txt
+└── confusion_matrix.png
 ```
 
+## Five-fold ablation study
 
+The fixed test split is not used in this stage. The script combines the training and validation samples into a 663-image development set and performs stratified five-fold cross-validation for four controlled configurations.
 
-\---
+```bash
+python cross_validate.py --config all
+```
 
-# Future Work
+The command creates `results/cv_summary.csv` plus per-fold files under `experiments/cross_validation/`. It compares the ResNet18 baseline, weighted loss, CBAM, and their combination under the same protocol.
 
+After choosing the best configuration from cross-validation, retrain it once on all development data and then evaluate the untouched test split once:
 
-Future improvements may include:
+```bash
+python train_final.py --config cbam_weighted
+python test.py --config cbam_weighted --checkpoint results/final_cbam_weighted.pth
+```
 
-- Exploring transformer-based architectures for medical image classification.
-- Applying self-supervised learning methods.
-- Evaluating the model on larger clinical datasets.
-- Improving model interpretability.
+## Method
 
+```text
+BUSI image → preprocessing / train-only augmentation → ResNet18 stages 1–2
+          → CBAM (channel attention + spatial attention) → ResNet18 stages 3–4
+          → global average pooling → three-class classifier
+```
 
-\---
+The optimizer is AdamW with weight decay. Early stopping and learning-rate reduction monitor validation macro-F1, which better reflects performance across imbalanced classes than accuracy alone.
 
+## Reporting results responsibly
 
-# Author
+Do not copy older, single-run results into a report after changing the experimental pipeline. Run the three commands above and report the values in `results/metrics.json`, including per-class precision/recall/F1, accuracy, macro-F1, and macro AUC. For a stronger research claim, repeat the pipeline with five stratified folds and report mean +/- standard deviation.
 
+## Suggested next research steps
 
+1. Compare ResNet18, ResNet18 + SE, and ResNet18 + CBAM under the same splits.
+2. Quantify Grad-CAM overlap with BUSI lesion masks to test whether attention aligns with lesions.
+3. Add confidence/uncertainty-based referral for low-confidence predictions.
+4. Validate on a second public dataset before making generalization claims.
 
-**Shangquan Fu**
+## Author
 
-Jiangnan University
-
-Information and Computational Science
-
+Shangquan Fu, Jiangnan University — Information and Computational Science

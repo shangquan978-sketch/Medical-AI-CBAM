@@ -7,7 +7,7 @@ from models.cbam import CBAM
 
 class ResNet18_CBAM(nn.Module):
 
-    def __init__(self,num_classes=3):
+    def __init__(self, num_classes=3, use_cbam=True):
 
         super().__init__()
 
@@ -29,10 +29,8 @@ class ResNet18_CBAM(nn.Module):
         )
 
 
-        # layer2输出256通道
-        self.cbam=CBAM(
-            channels=128
-        )
+        # layer2输出128通道
+        self.cbam = CBAM(channels=128) if use_cbam else nn.Identity()
 
 
         self.layer3=backbone.layer3
@@ -83,8 +81,9 @@ class ResNet18_CBAM(nn.Module):
 
 
 
-def get_resnet18_cbam(num_classes=3):
+def get_resnet18_cbam(num_classes=3, use_cbam=True):
 
     return ResNet18_CBAM(
-        num_classes
+        num_classes,
+        use_cbam=use_cbam,
     )

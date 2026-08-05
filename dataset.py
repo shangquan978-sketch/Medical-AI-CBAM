@@ -1,101 +1,46 @@
-import os
+"""Dataset utilities for BUSI breast-ultrasound classification."""
+
+from pathlib import Path
+
 from PIL import Image
 from torch.utils.data import Dataset
-from torchvision import transforms
 
-# ==========================================
-# 1. 定义数据集类
-# ==========================================
+
+CLASS_NAMES = ("normal", "benign", "malignant")
+CLASS_TO_IDX = {name: index for index, name in enumerate(CLASS_NAMES)}
+IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp"}
+
+
 class BUSIDataset(Dataset):
+    """BUSI images with masks excluded.
 
-    def __init__(self, root_dir, transform=None):
+    ``samples`` lets train/validation/test datasets share the same file split
+    while using different transforms. Each sample is ``(relative_path, label)``.
+    """
 
-        self.root_dir = root_dir
+    def __init__(self, root_dir="dataset", transform=None, samples=None):
+        self.root_dir = Path(root_dir)
         self.transform = transform
+        self.samples = samples if samples is not None else self._discover_samples()
 
-        self.images = []
-        self.labels = []
-
-        # 类别对应数字
-        classes = {
-            "normal": 0,
-            "benign": 1,
-            "malignant": 2
-        }
-
-
-        for class_name, label in classes.items():
-
-            class_path = os.path.join(
-                root_dir,
-                class_name
-            )
-
-            for img_name in os.listdir(class_path):
-
-                # 过滤mask
-                if "_mask" in img_name:
+    def _discover_samples(self):
+        samples = []
+        for class_name, label in CLASS_TO_IDX.items():
+            class_dir = self.root_dir / class_name
+            if not class_dir.exists():
+                raise FileNotFoundError(f"Missing class directory: {class_dir}")
+            for image_path in sorted(class_dir.iterdir()):
+                if image_path.suffix.lower() not in IMAGE_EXTENSIONS or "_mask" in image_path.name:
                     continue
-
-                img_path = os.path.join(
-                    class_path,
-                    img_name
-                )
-
-                self.images.append(img_path)
-                self.labels.append(label)
-
-
+                samples.append((str(image_path.relative_to(self.root_dir)), label))
+        return samples
 
     def __len__(self):
-
-        return len(self.images)
-
-
+        return len(self.samples)
 
     def __getitem__(self, index):
-
-        img_path = self.images[index]
-
-        label = self.labels[index]
-
-
-        image = Image.open(
-            img_path
-        ).convert("RGB")
-
-
-        if self.transform:
-
+        relative_path, label = self.samples[index]
+        image = Image.open(self.root_dir / relative_path).convert("RGB")
+        if self.transform is not None:
             image = self.transform(image)
-
-
         return image, label
-
-
-# ==========================================
-# 2. 定义 Transforms 
-# ==========================================
-# 训练集使用的 transform，加数据增强
-    train_transform = transforms.Compose([
-        transforms.Resize((224,224)),
-        transforms.RandomHorizontalFlip(p=0.5),
-        transforms.RandomRotation(15),
-        transforms.RandomAffine(degrees=0, translate=(0.1,0.1)),
-        transforms.ColorJitter(brightness=0.2, contrast=0.2),
-        transforms.ToTensor(),
-        transforms.Normalize(
-            [0.485,0.456,0.406],
-            [0.229,0.224,0.225]
-        )
-    ])
-    
-    # 验证集/测试集使用的 transform，做缩放和归一化
-    val_transform = transforms.Compose([
-        transforms.Resize((224,224)),
-        transforms.ToTensor(),
-        transforms.Normalize(
-        [0.485,0.456,0.406],
-        [0.229,0.224,0.225]
-    )
-    ])
